@@ -393,6 +393,115 @@ html, body {
   background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.6) 100%);
 }
 
+/* ==================== CELEBRATION SCENE ==================== */
+#celebration {
+  position: fixed; inset: 0;
+  z-index: 300;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 50%, #1a2a4a 0%, #0d1b2a 40%, #000005 100%);
+  opacity: 0;
+  transform: scale(1.05);
+  pointer-events: none;
+  transition: opacity 2s ease, transform 2s ease;
+  gap: 30px;
+  overflow: hidden;
+}
+#celebration.visible {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+#celebration .celeb-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(2rem, 7vw, 4rem);
+  color: var(--blue-3);
+  text-align: center;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 1.5s ease 0.5s, transform 1.5s ease 0.5s;
+  text-shadow: 0 0 40px rgba(107,181,255,0.3), 0 0 80px rgba(74,144,217,0.15);
+}
+#celebration.visible .celeb-title {
+  opacity: 1;
+  transform: translateY(0);
+}
+#celebration .celeb-subtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  color: rgba(168,216,255,0.6);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1.5s ease 1.2s, transform 1.5s ease 1.2s;
+}
+#celebration.visible .celeb-subtitle {
+  opacity: 1;
+  transform: translateY(0);
+}
+#celebration .bouquet-wrap {
+  position: relative;
+  opacity: 0;
+  transform: translateY(40px) scale(0.9);
+  transition: opacity 1.8s ease 0.8s, transform 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.8s;
+}
+#celebration.visible .bouquet-wrap {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+#celebration .bouquet-wrap svg {
+  filter: drop-shadow(0 10px 30px rgba(74,144,217,0.3)) drop-shadow(0 0 60px rgba(107,181,255,0.1));
+}
+#celebration .bouquet-ribbon {
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 8px; height: 0;
+  background: linear-gradient(180deg, #6bb5ff, #4a90d9);
+  border-radius: 4px;
+  transition: height 1.5s ease 1.5s;
+}
+#celebration.visible .bouquet-ribbon {
+  height: 120px;
+}
+/* Celebration glow ring */
+#celebration .glow-ring {
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  border: 1px solid rgba(107,181,255,0.1);
+  box-shadow: 0 0 80px rgba(74,144,217,0.08), inset 0 0 80px rgba(74,144,217,0.05);
+  opacity: 0;
+  transition: opacity 2s ease 0.3s;
+  animation: glowPulse 4s ease-in-out infinite;
+}
+#celebration.visible .glow-ring { opacity: 1; }
+@keyframes glowPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.6; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+/* Celebration floating particles */
+.celeb-particle {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--blue-2), transparent);
+  opacity: 0;
+  animation: celebFloat var(--dur, 6s) ease-in-out infinite;
+  animation-delay: var(--del, 0s);
+}
+@keyframes celebFloat {
+  0% { transform: translateY(0) scale(0); opacity: 0; }
+  20% { opacity: 0.8; transform: translateY(-20px) scale(1); }
+  80% { opacity: 0.6; }
+  100% { transform: translateY(-120px) scale(0.3); opacity: 0; }
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 600px) {
   #message-card { padding: 32px 24px; border-radius: 18px; }
@@ -474,6 +583,14 @@ html, body {
   <div class="signature" id="signature"></div>
 </div>
 
+<!-- CELEBRATION SCENE -->
+<div id="celebration">
+  <div class="glow-ring"></div>
+  <div class="celeb-title">Happy Girlfriend's Day</div>
+  <div class="bouquet-wrap" id="bouquet-wrap"></div>
+  <div class="celeb-subtitle">You are my everything</div>
+</div>
+
 <!-- MUSIC TOGGLE -->
 <button id="music-toggle" aria-label="Toggle music">
   <div class="bars">
@@ -486,7 +603,7 @@ html, body {
 const MESSAGE = {
   title: "For You",
   body: "In a world full of fleeting moments, some things remain timeless — like the way blue lilies sway in an evening breeze, or how fireflies turn twilight into a constellation of earthbound stars.\n\nThis was made for you. Every petal, every glow, every note — a small universe crafted with care.\n\nMay you always find beauty in the quiet things, warmth in the stillness, and wonder in the ordinary.\n\nYou deserve all of this and more.",
-  signature: "— with love & light"
+  signature: "— with love, Jerry"
 };
 
 const PETAL_COUNT = 35;
@@ -893,6 +1010,168 @@ function setCardFlower() {
   </svg>`;
 }
 
+// ==================== BOUQUET SVG ====================
+function createBouquetSVG() {
+  const bouquet = `
+  <svg viewBox="0 0 300 380" width="260" height="340">
+    <defs>
+      <radialGradient id="bgGrad" cx="50%" cy="40%">
+        <stop offset="0%" style="stop-color:rgba(107,181,255,0.08)"/>
+        <stop offset="100%" style="stop-color:rgba(74,144,217,0.02)"/>
+      </radialGradient>
+      <filter id="bouquetGlow">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+      </filter>
+    </defs>
+
+    <!-- Tissue paper / wrap -->
+    <path d="M80 200 Q60 240 70 320 Q80 370 150 380 Q220 370 230 320 Q240 240 220 200"
+          fill="rgba(168,216,255,0.08)" stroke="rgba(107,181,255,0.15)" stroke-width="1"/>
+    <path d="M90 210 Q75 245 82 310 Q90 355 150 365 Q210 355 218 310 Q225 245 210 210"
+          fill="rgba(168,216,255,0.05)" stroke="rgba(107,181,255,0.1)" stroke-width="0.5"/>
+
+    <!-- Ribbon bow -->
+    <g transform="translate(150,210)">
+      <path d="M-3,-5 Q-25,-30 -5,-35 Q10,-38 5,-10Z" fill="#4a90d9" opacity="0.7"/>
+      <path d="M3,-5 Q25,-30 5,-35 Q-10,-38 -5,-10Z" fill="#6bb5ff" opacity="0.7"/>
+      <ellipse cx="0" cy="0" rx="4" ry="5" fill="#4a90d9" opacity="0.9"/>
+      <path d="M-3,5 Q-15,40 -10,70" stroke="#4a90d9" stroke-width="2.5" fill="none" opacity="0.6"/>
+      <path d="M3,5 Q15,40 10,70" stroke="#6bb5ff" stroke-width="2.5" fill="none" opacity="0.6"/>
+    </g>
+
+    <!-- Stems cluster -->
+    <g opacity="0.7">
+      <line x1="120" y1="185" x2="105" y2="300" stroke="#3a6b35" stroke-width="2"/>
+      <line x1="135" y1="180" x2="125" y2="310" stroke="#3a7b35" stroke-width="1.8"/>
+      <line x1="150" y1="178" x2="150" y2="315" stroke="#2a6b25" stroke-width="2.2"/>
+      <line x1="165" y1="180" x2="175" y2="310" stroke="#3a7b35" stroke-width="1.8"/>
+      <line x1="180" y1="185" x2="195" y2="300" stroke="#3a6b35" stroke-width="2"/>
+      <line x1="100" y1="190" x2="95" y2="280" stroke="#4a8b45" stroke-width="1.5"/>
+      <line x1="200" y1="190" x2="205" y2="280" stroke="#4a8b45" stroke-width="1.5"/>
+    </g>
+
+    <!-- Leaves -->
+    <g opacity="0.55">
+      <ellipse cx="110" cy="250" rx="18" ry="7" fill="#4a8b45" transform="rotate(-30,110,250)"/>
+      <ellipse cx="190" cy="250" rx="18" ry="7" fill="#4a8b45" transform="rotate(30,190,250)"/>
+      <ellipse cx="130" cy="270" rx="14" ry="5" fill="#3a7b35" transform="rotate(-15,130,270)"/>
+      <ellipse cx="170" cy="270" rx="14" ry="5" fill="#3a7b35" transform="rotate(15,170,270)"/>
+      <ellipse cx="100" cy="220" rx="12" ry="4.5" fill="#4a8b45" transform="rotate(-40,100,220)"/>
+      <ellipse cx="200" cy="220" rx="12" ry="4.5" fill="#4a8b45" transform="rotate(40,200,220)"/>
+    </g>
+
+    <!-- LILY 1 (center-left) -->
+    <g transform="translate(120,110)" filter="url(#bouquetGlow)">
+      ${[0,60,120,180,240,300].map(a => `
+        <ellipse cx="0" cy="-20" rx="7" ry="20" fill="hsl(212,60%,68%)" transform="rotate(${a})" opacity="0.85"/>
+      `).join('')}
+      ${[30,90,150,210,270,330].map(a => `
+        <ellipse cx="0" cy="-15" rx="4.5" ry="14" fill="hsl(212,50%,80%)" transform="rotate(${a})" opacity="0.4"/>
+      `).join('')}
+      <circle cx="0" cy="0" r="4.5" fill="hsl(45,70%,60%)" opacity="0.85"/>
+      ${[0,72,144,216,288].map(a => `
+        <line x1="0" y1="0" x2="${Math.cos(a*Math.PI/180)*9}" y2="${Math.sin(a*Math.PI/180)*9}"
+          stroke="hsl(45,60%,55%)" stroke-width="0.8" opacity="0.6"/>
+        <circle cx="${Math.cos(a*Math.PI/180)*9}" cy="${Math.sin(a*Math.PI/180)*9}" r="1.2" fill="hsl(45,65%,58%)" opacity="0.7"/>
+      `).join('')}
+    </g>
+
+    <!-- LILY 2 (center-right) -->
+    <g transform="translate(185,100)" filter="url(#bouquetGlow)">
+      ${[0,60,120,180,240,300].map(a => `
+        <ellipse cx="0" cy="-22" rx="7.5" ry="22" fill="hsl(218,55%,65%)" transform="rotate(${a + 10})" opacity="0.85"/>
+      `).join('')}
+      ${[30,90,150,210,270,330].map(a => `
+        <ellipse cx="0" cy="-16" rx="4.5" ry="15" fill="hsl(218,45%,78%)" transform="rotate(${a + 10})" opacity="0.4"/>
+      `).join('')}
+      <circle cx="0" cy="0" r="4" fill="hsl(45,70%,60%)" opacity="0.85"/>
+    </g>
+
+    <!-- LILY 3 (top center) -->
+    <g transform="translate(150,70)" filter="url(#bouquetGlow)">
+      ${[0,60,120,180,240,300].map(a => `
+        <ellipse cx="0" cy="-24" rx="8" ry="24" fill="hsl(210,62%,70%)" transform="rotate(${a - 5})" opacity="0.9"/>
+      `).join('')}
+      ${[30,90,150,210,270,330].map(a => `
+        <ellipse cx="0" cy="-17" rx="5" ry="16" fill="hsl(210,52%,82%)" transform="rotate(${a - 5})" opacity="0.45"/>
+      `).join('')}
+      <circle cx="0" cy="0" r="5" fill="hsl(45,70%,60%)" opacity="0.9"/>
+      ${[0,72,144,216,288].map(a => `
+        <line x1="0" y1="0" x2="${Math.cos(a*Math.PI/180)*10}" y2="${Math.sin(a*Math.PI/180)*10}"
+          stroke="hsl(45,60%,55%)" stroke-width="0.9" opacity="0.6"/>
+        <circle cx="${Math.cos(a*Math.PI/180)*10}" cy="${Math.sin(a*Math.PI/180)*10}" r="1.3" fill="hsl(45,65%,58%)" opacity="0.7"/>
+      `).join('')}
+    </g>
+
+    <!-- ORCHID 1 (left) -->
+    <g transform="translate(85,130)" filter="url(#bouquetGlow)">
+      <ellipse cx="0" cy="-16" rx="9" ry="16" fill="hsl(222,55%,72%)" opacity="0.85"/>
+      <ellipse cx="-12" cy="-6" rx="10" ry="7" fill="hsl(222,50%,68%)" opacity="0.7" transform="rotate(-18,-12,-6)"/>
+      <ellipse cx="12" cy="-6" rx="10" ry="7" fill="hsl(222,50%,68%)" opacity="0.7" transform="rotate(18,12,-6)"/>
+      <ellipse cx="-7" cy="5" rx="7" ry="5" fill="hsl(222,48%,65%)" opacity="0.55"/>
+      <ellipse cx="7" cy="5" rx="7" ry="5" fill="hsl(222,48%,65%)" opacity="0.55"/>
+      <ellipse cx="0" cy="7" rx="5" ry="8" fill="hsl(232,60%,55%)" opacity="0.85"/>
+      <circle cx="-1.5" cy="5" r="0.9" fill="hsl(212,35%,38%)" opacity="0.5"/>
+      <circle cx="1.5" cy="6" r="0.7" fill="hsl(212,35%,38%)" opacity="0.4"/>
+      <ellipse cx="0" cy="-2" rx="1.8" ry="2.5" fill="#fff" opacity="0.25"/>
+    </g>
+
+    <!-- ORCHID 2 (right) -->
+    <g transform="translate(215,125)" filter="url(#bouquetGlow)">
+      <ellipse cx="0" cy="-15" rx="8.5" ry="15" fill="hsl(216,52%,70%)" opacity="0.85"/>
+      <ellipse cx="-11" cy="-5" rx="9.5" ry="6.5" fill="hsl(216,47%,66%)" opacity="0.7" transform="rotate(-16,-11,-5)"/>
+      <ellipse cx="11" cy="-5" rx="9.5" ry="6.5" fill="hsl(216,47%,66%)" opacity="0.7" transform="rotate(16,11,-5)"/>
+      <ellipse cx="-6" cy="4.5" rx="6.5" ry="4.5" fill="hsl(216,45%,63%)" opacity="0.55"/>
+      <ellipse cx="6" cy="4.5" rx="6.5" ry="4.5" fill="hsl(216,45%,63%)" opacity="0.55"/>
+      <ellipse cx="0" cy="6.5" rx="4.5" ry="7.5" fill="hsl(226,58%,52%)" opacity="0.85"/>
+      <circle cx="-1" cy="4.5" r="0.8" fill="hsl(206,32%,36%)" opacity="0.5"/>
+      <circle cx="1" cy="5.5" r="0.6" fill="hsl(206,32%,36%)" opacity="0.4"/>
+      <ellipse cx="0" cy="-1.5" rx="1.6" ry="2.2" fill="#fff" opacity="0.25"/>
+    </g>
+
+    <!-- ORCHID 3 (top-left) -->
+    <g transform="translate(100,80)" filter="url(#bouquetGlow)">
+      <ellipse cx="0" cy="-14" rx="8" ry="14" fill="hsl(220,58%,73%)" opacity="0.8"/>
+      <ellipse cx="-10" cy="-4" rx="9" ry="6" fill="hsl(220,52%,69%)" opacity="0.65"/>
+      <ellipse cx="10" cy="-4" rx="9" ry="6" fill="hsl(220,52%,69%)" opacity="0.65"/>
+      <ellipse cx="0" cy="6" rx="4" ry="7" fill="hsl(230,62%,54%)" opacity="0.8"/>
+      <ellipse cx="0" cy="-1" rx="1.5" ry="2" fill="#fff" opacity="0.2"/>
+    </g>
+
+    <!-- Small filler flowers -->
+    <g opacity="0.5">
+      <circle cx="140" cy="145" r="3.5" fill="hsl(215,50%,75%)"/>
+      <circle cx="160" cy="135" r="3" fill="hsl(218,48%,78%)"/>
+      <circle cx="130" cy="155" r="2.5" fill="hsl(212,52%,72%)"/>
+      <circle cx="170" cy="150" r="2.8" fill="hsl(220,46%,76%)"/>
+      <circle cx="150" cy="155" r="2" fill="hsl(45,50%,70%)"/>
+    </g>
+
+    <!-- Soft glow behind bouquet -->
+    <ellipse cx="150" cy="140" rx="80" ry="70" fill="url(#bgGrad)" opacity="0.5"/>
+  </svg>`;
+
+  document.getElementById('bouquet-wrap').innerHTML = bouquet;
+}
+
+// ==================== CELEBRATION PARTICLES ====================
+function addCelebrationParticles() {
+  const cel = document.getElementById('celebration');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'celeb-particle';
+    p.style.left = 10 + Math.random() * 80 + '%';
+    p.style.top = 50 + Math.random() * 40 + '%';
+    p.style.setProperty('--dur', (4 + Math.random() * 6) + 's');
+    p.style.setProperty('--del', (Math.random() * 4) + 's');
+    const size = 2 + Math.random() * 5;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    cel.appendChild(p);
+  }
+}
+
 // ==================== TYPEWRITER ====================
 function typewriterEffect(element, text, speed = 35) {
   return new Promise(resolve => {
@@ -966,6 +1245,27 @@ document.getElementById('envelope-wrapper').addEventListener('click', async () =
 
   // Show music toggle
   document.getElementById('music-toggle').classList.add('visible');
+
+  // Wait, then transition to celebration scene
+  await new Promise(r => setTimeout(r, 3000));
+
+  // Fade out message card
+  const card = document.getElementById('message-card');
+  card.style.transition = 'opacity 1.5s ease, transform 1.5s ease';
+  card.style.opacity = '0';
+  card.style.transform = 'translate(-50%, -50%) scale(0.95)';
+  await new Promise(r => setTimeout(r, 1500));
+  card.style.pointerEvents = 'none';
+
+  // Show celebration
+  createBouquetSVG();
+  addCelebrationParticles();
+  document.getElementById('celebration').classList.add('visible');
+
+  // Burst of shooting stars for celebration
+  for (let i = 0; i < 8; i++) {
+    setTimeout(createShootingStar, i * 300);
+  }
 });
 
 // Music toggle

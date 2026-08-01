@@ -1,0 +1,183 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #081321;
+  color: #fff;
+  font-family: Poppins, sans-serif;
+  overflow: hidden;
+}
+#stars,
+.moon,
+.ground,
+#flowers,
+#message,
+#garden,
+#envelopeWrap {
+  position: absolute;
+  inset: 0;
+}
+#stars {
+  background:
+    radial-gradient(circle, #fff 1px, transparent 1.5px) 10% 20%/120px 120px,
+    radial-gradient(circle, #fff 1px, transparent 1.5px) 80% 40%/160px 160px;
+}
+#envelopeWrap {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+#envelope {
+  width: 280px;
+  height: 180px;
+  background: #5f8cff;
+  position: relative;
+  border-radius: 8px;
+  box-shadow: 0 20px 40px #0007;
+  transition: 1s;
+}
+.flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100px;
+  background: #7ca6ff;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transition: 1s;
+}
+.letter {
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  top: 20px;
+  bottom: 15px;
+  background: white;
+  color: #333;
+  border-radius: 6px;
+  padding: 15px;
+  text-align: center;
+  transition: 1s;
+}
+.open .flap {
+  transform: rotateX(180deg);
+}
+.open .letter {
+  transform: translateY(-120px);
+}
+.hidden {
+  display: none;
+}
+.moon {
+  width: 120px;
+  height: 120px;
+  background: #b7dcff;
+  border-radius: 50%;
+  left: auto;
+  right: 80px;
+  top: 50px;
+  box-shadow: 0 0 40px #b7dcff;
+}
+.ground {
+  top: auto;
+  height: 180px;
+  background: #1b4f3a;
+}
+#flowers {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 40px;
+}
+.flower {
+  width: 100px;
+  height: 340px;
+  position: relative;
+  transform: translateX(var(--x));
+}
+.flower:before {
+  content: "";
+  position: absolute;
+  left: 48px;
+  bottom: 0;
+  width: 4px;
+  height: 260px;
+  background: #4caf50;
+  animation: grow 2s var(--d) forwards;
+  transform-origin: bottom;
+  scale: 1 0;
+}
+.flower:after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 40px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: bloom 1s calc(var(--d)+1.8s) forwards;
+}
+.lily:after {
+  background: radial-gradient(circle, #c8dcff, #4d82ff);
+}
+.orchid:after {
+  background: radial-gradient(circle, #e1d6ff, #6d7dff);
+}
+@keyframes grow {
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes bloom {
+  to {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+.flower {
+  animation: sway 4s ease-in-out infinite 2.5s;
+}
+@keyframes sway {
+  50% {
+    transform: translateX(var(--x)) rotate(3deg);
+  }
+}
+#message {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding-top: 80px;
+}
+#message h2 {
+  font: 700 54px "Dancing Script";
+  margin: 0;
+}
+#typing {
+  max-width: 650px;
+  font-size: 20px;
+  line-height: 1.7;
+  padding: 20px;
+}
+button {
+  padding: 14px 28px;
+  border: none;
+  border-radius: 30px;
+  background: #5b89ff;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+.heart {
+  position: absolute;
+  font-size: 22px;
+  animation: fly 3s linear forwards;
+}
+@keyframes fly {
+  to {
+    transform: translateY(-420px) rotate(360deg);
+    opacity: 0;
+  }
+}

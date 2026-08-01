@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>For You 💙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400&display=swap"></noscript>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400&display=swap');
-
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
@@ -137,12 +139,17 @@ html, body {
   position: absolute;
   bottom: -10px;
   transform-origin: bottom center;
-  animation: windSway var(--wind-dur, 4s) ease-in-out infinite;
-  animation-delay: var(--wind-delay, 0s);
+  animation: windSway var(--wind-dur, 4s) ease-in-out infinite, windGust var(--gust-dur, 7s) ease-in-out infinite;
+  animation-delay: var(--wind-delay, 0s), var(--gust-delay, 0s);
 }
 @keyframes windSway {
   0%, 100% { transform: rotate(var(--sway-min, -2deg)); }
   50% { transform: rotate(var(--sway-max, 3deg)); }
+}
+@keyframes windGust {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(var(--gust-min, -6deg)); }
+  60% { transform: rotate(var(--gust-max, 7deg)); }
 }
 
 /* ==================== ENVELOPE ==================== */
@@ -165,6 +172,11 @@ html, body {
   cursor: pointer;
   perspective: 1000px;
   margin-bottom: 40px;
+  animation: envelopeFloat 3.5s ease-in-out infinite;
+}
+@keyframes envelopeFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
 .envelope {
@@ -424,6 +436,16 @@ html, body {
   transform: translateY(30px);
   transition: opacity 1.5s ease 0.5s, transform 1.5s ease 0.5s;
   text-shadow: 0 0 40px rgba(107,181,255,0.3), 0 0 80px rgba(74,144,217,0.15);
+  background: linear-gradient(135deg, #a8d8ff 0%, #6bb5ff 40%, #e0f0ff 60%, #6bb5ff 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: titleShimmer 6s linear infinite;
+}
+@keyframes titleShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 #celebration.visible .celeb-title {
   opacity: 1;
@@ -456,6 +478,11 @@ html, body {
 }
 #celebration .bouquet-wrap svg {
   filter: drop-shadow(0 10px 30px rgba(74,144,217,0.3)) drop-shadow(0 0 60px rgba(107,181,255,0.1));
+  animation: bouquetSway 5s ease-in-out infinite;
+}
+@keyframes bouquetSway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
 }
 #celebration .bouquet-ribbon {
   position: absolute;
@@ -698,7 +725,8 @@ class PianoEngine {
     this.playing = true;
 
     // Pentatonic minor / dreamy scale frequencies
-    const C4=261.63, D4=293.66, Eb4=311.13, F4=349.23, G4=392.00,
+    const C3=130.81, F3=174.61, G3=196.00, Ab3=207.65, Bb3=233.08,
+          C4=261.63, D4=293.66, Eb4=311.13, F4=349.23, G4=392.00,
           Ab4=415.30, Bb4=466.16, C5=523.25, D5=587.33, Eb5=622.25;
 
     const melody = [
@@ -725,8 +753,8 @@ class PianoEngine {
         this.playNote(chord.mel, chord.t + 0.1, chord.dur * 0.8, 0.06);
       });
       // Ambient pad
-      this.playNote(C3=130.81, 0, totalDuration, 0.03);
-      this.playNote(G3*0.5, 0, totalDuration, 0.02);
+      this.playNote(C3, 0, totalDuration, 0.03);
+      this.playNote(G3, 0, totalDuration, 0.02);
       setTimeout(loop, totalDuration * 1000);
     };
     loop();
@@ -893,17 +921,17 @@ function addFlowers(scene) {
   container.id = 'flowers-container';
 
   const flowers = [
-    // { type, x%, hue, size, windDur, windDelay, swayMin, swayMax }
-    { type:'lily', x:5, hue:210, size:90, dur:5, delay:0, min:-4, max:5 },
-    { type:'lily', x:15, hue:215, size:75, dur:4.5, delay:0.3, min:-3, max:4 },
-    { type:'orchid', x:25, hue:220, size:70, dur:5.5, delay:0.6, min:-5, max:3 },
-    { type:'lily', x:35, hue:205, size:85, dur:4, delay:0.2, min:-3, max:6 },
-    { type:'orchid', x:45, hue:225, size:65, dur:6, delay:0.8, min:-4, max:4 },
-    { type:'lily', x:55, hue:212, size:80, dur:4.8, delay:0.1, min:-5, max:5 },
-    { type:'orchid', x:65, hue:218, size:72, dur:5.2, delay:0.5, min:-3, max:4 },
-    { type:'lily', x:75, hue:208, size:88, dur:4.3, delay:0.4, min:-4, max:6 },
-    { type:'orchid', x:85, hue:222, size:68, dur:5.8, delay:0.7, min:-5, max:3 },
-    { type:'lily', x:92, hue:215, size:78, dur:4.6, delay:0.2, min:-3, max:5 },
+    // { type, x%, hue, size, windDur, windDelay, swayMin, swayMax, gustDur, gustDelay, gustMin, gustMax }
+    { type:'lily', x:5, hue:210, size:90, dur:5, delay:0, min:-4, max:5, gdur:7, gdel:1.2, gmin:-7, gmax:8 },
+    { type:'lily', x:15, hue:215, size:75, dur:4.5, delay:0.3, min:-3, max:4, gdur:8.5, gdel:2.4, gmin:-5, gmax:6 },
+    { type:'orchid', x:25, hue:220, size:70, dur:5.5, delay:0.6, min:-5, max:3, gdur:7.5, gdel:0.8, gmin:-8, gmax:5 },
+    { type:'lily', x:35, hue:205, size:85, dur:4, delay:0.2, min:-3, max:6, gdur:9, gdel:3.5, gmin:-6, gmax:9 },
+    { type:'orchid', x:45, hue:225, size:65, dur:6, delay:0.8, min:-4, max:4, gdur:8, gdel:1.8, gmin:-7, gmax:6 },
+    { type:'lily', x:55, hue:212, size:80, dur:4.8, delay:0.1, min:-5, max:5, gdur:7.8, gdel:2.9, gmin:-8, gmax:7 },
+    { type:'orchid', x:65, hue:218, size:72, dur:5.2, delay:0.5, min:-3, max:4, gdur:9.2, gdel:0.5, gmin:-6, gmax:5 },
+    { type:'lily', x:75, hue:208, size:88, dur:4.3, delay:0.4, min:-4, max:6, gdur:8.4, gdel:3.1, gmin:-7, gmax:9 },
+    { type:'orchid', x:85, hue:222, size:68, dur:5.8, delay:0.7, min:-5, max:3, gdur:7.2, gdel:1.5, gmin:-8, gmax:5 },
+    { type:'lily', x:92, hue:215, size:78, dur:4.6, delay:0.2, min:-3, max:5, gdur:8.8, gdel:2.2, gmin:-6, gmax:7 },
   ];
 
   flowers.forEach(f => {
@@ -914,6 +942,10 @@ function addFlowers(scene) {
     group.style.setProperty('--wind-delay', f.delay + 's');
     group.style.setProperty('--sway-min', f.min + 'deg');
     group.style.setProperty('--sway-max', f.max + 'deg');
+    group.style.setProperty('--gust-dur', f.gdur + 's');
+    group.style.setProperty('--gust-delay', f.gdel + 's');
+    group.style.setProperty('--gust-min', f.gmin + 'deg');
+    group.style.setProperty('--gust-max', f.gmax + 'deg');
     group.innerHTML = f.type === 'lily'
       ? createLilySVG(f.hue, f.size)
       : createOrchidSVG(f.hue, f.size);
@@ -1224,7 +1256,7 @@ document.getElementById('envelope-wrapper').addEventListener('click', async () =
   createShootingStar();
 
   // Start petals
-  setInterval(createPetal, 400);
+  setInterval(createPetal, 300);
 
   // Show message card after a beat
   await new Promise(r => setTimeout(r, 1500));
@@ -1250,7 +1282,6 @@ document.getElementById('envelope-wrapper').addEventListener('click', async () =
   await new Promise(r => setTimeout(r, 3000));
 
   // Fade out message card
-  const card = document.getElementById('message-card');
   card.style.transition = 'opacity 1.5s ease, transform 1.5s ease';
   card.style.opacity = '0';
   card.style.transform = 'translate(-50%, -50%) scale(0.95)';
@@ -1303,15 +1334,28 @@ document.addEventListener('dblclick', (e) => {
 });
 
 // ==================== INIT ====================
-window.addEventListener('DOMContentLoaded', () => {
-  initStars();
-  initScene();
+function hidePreloader() {
+  document.getElementById('preloader').classList.add('hidden');
+}
 
-  // Hide preloader
-  setTimeout(() => {
-    document.getElementById('preloader').classList.add('hidden');
-  }, 2800);
-});
+function boot() {
+  try {
+    initStars();
+    initScene();
+  } catch (err) {
+    console.error('Init error:', err);
+  }
+  hidePreloader();
+}
+
+// Boot immediately (script is at end of body, DOM is ready)
+boot();
+
+// Hard failsafe — never let the preloader hang
+setTimeout(hidePreloader, 4000);
+
+// Re-hide preloader once full page load finishes (fonts, etc.)
+window.addEventListener('load', hidePreloader);
 </script>
 </body>
 </html>
